@@ -10,6 +10,7 @@ import { JSDOM } from "jsdom";
 import { vi } from "vitest";
 import type { FakeApi } from "./fakeapi.js";
 
+/** Install an HTML page as the test globals in jsdom and return the jsdom instance. */
 export function installPage(html: string, url: string): JSDOM {
   const dom = new JSDOM(html, { url });
   const g = globalThis as unknown as Record<string, unknown>;

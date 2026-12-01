@@ -37,6 +37,7 @@ let current: ThemeChoice = "device";
 let media: MediaQueryList | null = null;
 let listening = false;
 
+/** Load the saved theme choice from localStorage, falling back to following the device. */
 export function loadThemeChoice(): ThemeChoice {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -47,6 +48,7 @@ export function loadThemeChoice(): ThemeChoice {
   return current;
 }
 
+/** Save the theme choice to localStorage and make it current. */
 export function saveThemeChoice(choice: ThemeChoice): void {
   current = choice;
   try {
@@ -56,10 +58,12 @@ export function saveThemeChoice(choice: ThemeChoice): void {
   }
 }
 
+/** The theme choice currently in effect. */
 export function currentThemeChoice(): ThemeChoice {
   return current;
 }
 
+/** True when the operating system prefers a dark colour scheme. */
 function osPrefersDark(): boolean {
   return (
     typeof window !== "undefined" &&

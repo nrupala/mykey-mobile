@@ -56,6 +56,7 @@ class FakeAdapter implements HomeCopyAdapter {
   failWrites = false;
   cancelPick = false;
 
+  /** Fake adapter: grant the folder and report its name, unless the pick is set to cancel. */
   async pickFolder(): Promise<{ folderName: string } | null> {
     if (this.cancelPick) return null;
     this.granted = true;
@@ -93,20 +94,25 @@ class FakeAdapter implements HomeCopyAdapter {
 class MemStates implements MirrorStateStore {
   cfg: MirrorConfig = defaultMirrorConfig();
   bk: MirrorBook = defaultMirrorBook();
+  /** In-memory state store: return a copy of the stored mirror config. */
   async getConfig(): Promise<MirrorConfig> {
     return { ...this.cfg };
   }
+  /** In-memory state store: save a copy of the mirror config. */
   async setConfig(c: MirrorConfig): Promise<void> {
     this.cfg = { ...c };
   }
+  /** In-memory state store: return a copy of the stored mirror book. */
   async getBook(): Promise<MirrorBook> {
     return { ...this.bk };
   }
+  /** In-memory state store: save a copy of the mirror book. */
   async setBook(b: MirrorBook): Promise<void> {
     this.bk = { ...b };
   }
 }
 
+/** Build a home-copy service over a fake adapter with the mirror already enabled. */
 function enabledSetup(): { adapter: FakeAdapter; states: MemStates; svc: HomeCopyService } {
   const adapter = new FakeAdapter();
   const states = new MemStates();

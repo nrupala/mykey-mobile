@@ -10,14 +10,17 @@
 const te = new TextEncoder();
 const td = new TextDecoder();
 
+/** Encode text to UTF-8 bytes. */
 export function utf8Encode(s: string): Uint8Array {
   return te.encode(s);
 }
 
+/** Decode UTF-8 bytes to text. */
 export function utf8Decode(b: Uint8Array): string {
   return td.decode(b);
 }
 
+/** Encode bytes as standard base64 text, chunked to stay within call-stack limits. */
 export function b64encode(bytes: Uint8Array): string {
   let bin = "";
   const CHUNK = 0x8000;
@@ -27,6 +30,7 @@ export function b64encode(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
+/** Decode base64 text, rejecting characters outside the alphabet like the Python engine does. */
 export function b64decode(text: string): Uint8Array {
   // Strict like Python's base64.b64decode(validate=True): reject
   // characters outside the alphabet rather than silently skipping.
@@ -39,6 +43,7 @@ export function b64decode(text: string): Uint8Array {
   return out;
 }
 
+/** Encode bytes as lowercase hex text. */
 export function hexEncode(bytes: Uint8Array): string {
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -76,6 +81,7 @@ export function canonicalJson(value: unknown): string {
   throw new Error(`cannot canonicalize ${typeof value}`);
 }
 
+/** Quote and escape a value as a JSON text literal matching Python ensure_ascii output. */
 function escapeJsonString(s: string): string {
   let out = '"';
   for (const ch of s) {
@@ -110,12 +116,14 @@ export function strictJsonParse(text: string): unknown {
   return JSON.parse(text);
 }
 
+/** Return n random bytes from the platform CSPRNG. */
 export function randomBytes(n: number): Uint8Array {
   const out = new Uint8Array(n);
   crypto.getRandomValues(out);
   return out;
 }
 
+/** Return a random UUID as 32 hex chars with version and variant bits set, matching Python uuid4().hex. */
 export function uuidHex(): string {
   const b = randomBytes(16);
   b[6] = (b[6]! & 0x0f) | 0x40;
@@ -124,6 +132,7 @@ export function uuidHex(): string {
   return h; // Python uuid4().hex — 32 hex chars, no dashes
 }
 
+/** Current time in whole epoch seconds. */
 export function nowSeconds(): number {
   return Math.floor(Date.now() / 1000);
 }

@@ -40,7 +40,9 @@ export interface PendingPasskeyRequest {
 }
 
 interface MyKeyPasskeyPlugin {
+  /** The pending passkey create or get request parked by the native side, or null. */
   getPendingRequest(): Promise<{ pending: PendingPasskeyRequest | null }>;
+  /** Complete a pending passkey request with the app's response JSON. */
   completeRequest(opts: { bridgeId: string; responseJson: string }): Promise<void>;
   failRequest(opts: { bridgeId: string; reason: string }): Promise<void>;
   setWarmIndex(opts: { items: PasskeyWarmItem[] }): Promise<void>;

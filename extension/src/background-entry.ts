@@ -23,6 +23,7 @@ import type { ExtTab } from "./webext.js";
 
 const api = extApi();
 
+/** Clipboard access for the background context, or undefined where the runtime has no clipboard (Chromium service workers). */
 function backgroundClipboardDeps(): ClipboardDeps | undefined {
   // Firefox event pages have a DOM and can honour the clipboard
   // rule directly. Chromium service workers cannot — the alarm
@@ -50,6 +51,7 @@ const core = new BackgroundCore({
   clipboardDeps: backgroundClipboardDeps(),
 });
 
+/** The active tab of the current window; throws when there is none. */
 async function activeTab(): Promise<ExtTab> {
   const tabs = await api.tabs.query({ active: true, currentWindow: true });
   const tab = tabs[0];

@@ -22,6 +22,7 @@ import {
   installPage,
 } from "./support/pages.js";
 
+/** Install a page from HTML and return its first form element. */
 function formOf(html: string, url = "https://github.com/login") {
   const dom = installPage(html, url);
   return dom.window.document.querySelector("form") as HTMLFormElement;

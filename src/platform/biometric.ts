@@ -39,10 +39,12 @@ import { BRAND, DEVICE_SLOT_ID } from "../brand.js";
  * server, so the device slot gets its own server string. */
 const CREDENTIAL_SERVER = `${BRAND.appId}.device-slot`;
 
+/** True when running inside the native Capacitor app rather than the web PWA. */
 export function isNativeApp(): boolean {
   return Capacitor.isNativePlatform();
 }
 
+/** True when biometric or device-credential unlock is available on this device. */
 export async function biometricAvailable(): Promise<boolean> {
   if (!isNativeApp()) return false;
   try {
@@ -53,6 +55,7 @@ export async function biometricAvailable(): Promise<boolean> {
   }
 }
 
+/** Store the device-slot wrap key in the biometric-guarded secure credentials. */
 export async function storeDeviceWrapKey(wrapKeyBase64: string): Promise<void> {
   await NativeBiometric.setCredentials({
     server: CREDENTIAL_SERVER,
@@ -78,6 +81,7 @@ export async function fetchDeviceWrapKey(): Promise<string | null> {
   }
 }
 
+/** Delete the stored device-slot wrap key, ignoring errors when it is already gone. */
 export async function removeDeviceWrapKey(): Promise<void> {
   try {
     await NativeBiometric.deleteCredentials({

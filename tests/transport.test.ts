@@ -33,6 +33,7 @@ import { VaultSession } from "../src/vault/vault.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+/** Collect every file path under a directory, recursively. */
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);

@@ -21,10 +21,12 @@ import { x25519 } from "@noble/curves/ed25519.js";
 import { ARGON_DEFAULTS, argon2idRaw, sha256Bytes } from "./crypto.js";
 import { utf8Encode } from "./encoding.js";
 
+/** Generate a new 12-word BIP-39 recovery phrase. */
 export function newRecoveryPhrase(): string {
   return generateMnemonic(wordlist, 128);
 }
 
+/** True when a phrase is a valid BIP-39 phrase after normalization. */
 export function isValidPhrase(phrase: string): boolean {
   try {
     return validateMnemonic(normalizePhrase(phrase), wordlist);
@@ -33,10 +35,12 @@ export function isValidPhrase(phrase: string): boolean {
   }
 }
 
+/** Normalize a phrase: NFKD, trimmed, single spaces between words. */
 export function normalizePhrase(phrase: string): string {
   return phrase.normalize("NFKD").trim().split(/\s+/).join(" ");
 }
 
+/** Derive the BIP-39 seed from a phrase, throwing when the phrase is invalid. */
 function seedFromPhrase(phrase: string): Uint8Array {
   const normalized = normalizePhrase(phrase);
   if (!validateMnemonic(normalized, wordlist)) {

@@ -24,13 +24,16 @@ import { DEFAULT_SETTINGS } from "../src/vault/store.js";
 class FakeBackend implements ClipboardBackend {
   content = "";
   failRead = false;
+  /** Fake clipboard backend: record the written text as the clipboard content. */
   async write(text: string): Promise<void> {
     this.content = text;
   }
+  /** Fake clipboard backend: return the recorded content, or throw when failRead is set. */
   async read(): Promise<string> {
     if (this.failRead) throw new Error("browser refused clipboard read");
     return this.content;
   }
+  /** Fake clipboard backend: empty the recorded content. */
   async clear(): Promise<void> {
     this.content = "";
   }
@@ -52,6 +55,7 @@ class ManualTimers {
     this.pending.delete(id as unknown as number);
   };
 
+  /** Advance the manual clock, firing every timer whose deadline falls within the span. */
   advance(ms: number): void {
     const target = this.now + ms;
     for (;;) {
@@ -73,12 +77,14 @@ class ManualTimers {
   }
 }
 
+/** Let pending promise work settle by yielding to the event loop several times. */
 async function flush(): Promise<void> {
   for (let i = 0; i < 5; i++) {
     await new Promise<void>((r) => setImmediate(r));
   }
 }
 
+/** Build a clipboard guard wired to a fresh fake backend and manual timers. */
 function makeGuard() {
   const backend = new FakeBackend();
   const timers = new ManualTimers();

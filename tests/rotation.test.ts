@@ -26,6 +26,7 @@ const DAY = 86400;
 const T0 = 1_800_000_000;
 const MASTER = "Rotation-Test-2026";
 
+/** Shorthand for rotationStatus over bare password-set-at, period, default, and now values. */
 function statusOf(psa: number | null, rotate: number | null,
                   def: number | null, now: number) {
   return rotationStatus({ password_set_at: psa, rotate_days: rotate }, def, now);
@@ -192,6 +193,7 @@ describe("VaultSession rotation behaviour", () => {
 
 // -- files written before the feature --------------------------------
 
+/** Rewrite one entry's sealed secret blob in a vault file after applying a mutation, simulating older-client files. */
 async function rewriteSecretBlob(
   session: VaultSession,
   bytes: Uint8Array,

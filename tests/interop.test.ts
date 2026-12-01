@@ -44,6 +44,7 @@ const legacyPkgBytes = new Uint8Array(readFileSync(join(FIX, "fixture-v1.mykeyba
 const nopairPkgBytes = new Uint8Array(readFileSync(join(FIX, "fixture-nopair.mykeybak")));
 const expected = JSON.parse(readFileSync(join(FIX, "expected.json"), "utf8"));
 
+/** Project an entry to the fields the interop comparison checks. */
 function entryView(e: {
   service: string; username: string; password: string; url: string;
   notes: string; totp_secret: string; tags: string[]; favourite: boolean;

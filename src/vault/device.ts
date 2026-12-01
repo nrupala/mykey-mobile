@@ -56,6 +56,7 @@ export interface DeviceRecord {
 }
 
 export class DeviceIdentity {
+  /** Create a device identity from its id, label, creation time, and raw private keys. */
   constructor(
     readonly deviceId: string,
     readonly label: string,
@@ -64,30 +65,37 @@ export class DeviceIdentity {
     private readonly ePriv: Uint8Array,
   ) {}
 
+  /** Generate a fresh device identity with random X25519 and Ed25519 private keys. */
   static generate(label: string): DeviceIdentity {
     return new DeviceIdentity(uuidHex(), label, nowSeconds(), randomBytes(32), randomBytes(32));
   }
 
+  /** The X25519 public key derived from the device private key. */
   get xPub(): Uint8Array {
     return x25519.getPublicKey(this.xPriv);
   }
 
+  /** The Ed25519 public key derived from the device private key. */
   get ePub(): Uint8Array {
     return ed25519.getPublicKey(this.ePriv);
   }
 
+  /** The raw X25519 private key bytes, for key-file export. */
   get xPrivateRaw(): Uint8Array {
     return this.xPriv;
   }
 
+  /** The device fingerprint computed from both public keys. */
   get fingerprint(): string {
     return deviceFingerprint(this.xPub, this.ePub);
   }
 
+  /** Sign data with the device Ed25519 private key. */
   sign(data: Uint8Array): Uint8Array {
     return ed25519.sign(data, this.ePriv);
   }
 
+  /** The public MKDEV card for this identity, safe to enroll on another client. */
   card(): DeviceCard {
     return {
       format: "MKDEV",
@@ -120,6 +128,7 @@ export class DeviceIdentity {
     );
   }
 
+  /** Parse MKDEVKEYS key-file text, refusing files whose keys do not match their stated public keys or fingerprint. */
   static parse(text: string): DeviceIdentity {
     let data: Record<string, unknown>;
     try {
@@ -194,6 +203,7 @@ export function verifyDeviceCard(card: Record<string, unknown>): DeviceRecord {
 // ---------------------------------------------------------------------
 
 export class PairingTargetIdentity {
+  /** Create a pairing target identity from its id, label, type, creation time, and raw private key. */
   constructor(
     readonly targetId: string,
     readonly label: string,
@@ -202,22 +212,27 @@ export class PairingTargetIdentity {
     private readonly xPriv: Uint8Array,
   ) {}
 
+  /** Generate a fresh pairing target identity with a random X25519 private key. */
   static generate(targetType: PairingType, label: string): PairingTargetIdentity {
     return new PairingTargetIdentity(uuidHex(), label, targetType, nowSeconds(), randomBytes(32));
   }
 
+  /** The X25519 public key derived from the pairing private key. */
   get xPub(): Uint8Array {
     return x25519.getPublicKey(this.xPriv);
   }
 
+  /** The raw X25519 private key bytes, for key-file export and package import. */
   get xPrivateRaw(): Uint8Array {
     return this.xPriv;
   }
 
+  /** The pairing fingerprint computed from the public key. */
   get fingerprint(): string {
     return pairingFingerprint(this.xPub);
   }
 
+  /** The public MKPAIR payload for this target, used for vault-side enrollment. */
   payload(): PairingPayload {
     return {
       format: "MKPAIR",
@@ -230,6 +245,7 @@ export class PairingTargetIdentity {
     };
   }
 
+  /** Serialize this identity as MKPAIRKEYS key-file JSON. */
   serialize(): string {
     return JSON.stringify(
       {
@@ -248,6 +264,7 @@ export class PairingTargetIdentity {
     );
   }
 
+  /** Parse MKPAIRKEYS key-file text, refusing files whose key does not match the stated public key or fingerprint. */
   static parse(text: string): PairingTargetIdentity {
     let data: Record<string, unknown>;
     try {

@@ -51,7 +51,9 @@ export interface AutofillSaveRequest extends AutofillTarget {
 export type PendingAutofill = AutofillRequest | AutofillSaveRequest;
 
 interface MyKeyAutofillPlugin {
+  /** The pending fill or save request the native autofill service is waiting on, or null. */
   getPendingRequest(): Promise<PendingAutofill | null>;
+  /** The credentials held in memory by the native service for a save request token, or null. */
   getPendingSaveValues(options: { token: string }): Promise<{
     username: string;
     password: string;

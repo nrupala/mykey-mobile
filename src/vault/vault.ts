@@ -217,6 +217,7 @@ interface VaultFile {
 
 type CoreObject = Record<string, any>;
 
+/** AAD bytes for a sealed vault part: kind, format version, and identifier. */
 function aad(kind: string, ident: string): Uint8Array {
   return utf8Encode(`${kind}:v3:${ident}`);
 }
@@ -226,6 +227,7 @@ function aad(kind: string, ident: string): Uint8Array {
  * same role mykey.py's _entry_hash plays in the Python tests. */
 export const computeEntryHash = entryHash;
 
+/** Hash one entry's sealed meta, secret, and totp blobs into the entry hash kept in the vault core. */
 function entryHash(obj: RawEntryObject): string {
   const h = sha256.create();
   h.update(utf8Encode("entryhash:v3"));
@@ -291,6 +293,7 @@ export function validatePasskeyRecord(record: any): PasskeyRecord {
   return out;
 }
 
+/** True when any agent scope covers this entry: get:* , a matching get:tag: scope, or a get: scope naming its service. */
 function scopeCoversEntry(scopes: string[], entry: VaultEntry): boolean {
   for (const scope of scopes) {
     if (scope === "get:*") return true;

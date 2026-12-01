@@ -63,17 +63,20 @@ const TEST_PAYLOAD: LicencePayload = {
 const SHARED_TOKEN = "MKLIC1.eyJlZGl0aW9uIjoidW5saW1pdGVkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0xM1QwMDowMDowMFoiLCJsaWNlbmNlX2lkIjoibGljLXRlc3QwMDAwMDAwMDAwMDEiLCJsaWNlbnNlZSI6InRlc3QtYnV5ZXJAZXhhbXBsZS5jb20iLCJtYXhfY29ubmVjdGlvbnMiOjIwLCJwYXNzY29kZSI6IjM3MEIgRUY4NiAwQzJDIDVGNDAgQjU1NiBDQUQwIDIzOUYgQjcxMSAwRTRFIDYxMkIgQjI5MiA0QzQ1IDg5RTUgNjhEMCA5RkUyIDhERTgiLCJwYXltZW50X2RhdGUiOiIyMDI2LTEwLTAxIiwicHJvZHVjdCI6Im15a2V5Iiwic2VyaWFsIjoiMDEyMzQ1Njc4OWFiY2RlZmZlZGNiYTk4NzY1NDMyMTAifQ.ENHUW7GNXGTHx5nUy1JK_cpCowiZrG16UNm8fXEXMRWgDNHIVOWL0z-YVqIpIXkD1N16NFbzSB69UeJg-EpmCg";
 
 const MASTER = "licence-test-master-1";
+/** Build a test entry object for a service, with a default password. */
 const entry = (service: string, password = "pw") => ({
   service, username: "user", password,
   url: "", notes: "", totp_secret: "", tags: [] as string[], favourite: false,
 });
 
+/** Create a fresh session pointed at the test licence authority key. */
 async function testSession(): Promise<VaultSession> {
   const s = await VaultSession.createNew(MASTER);
   s.licencePublicKeyB64 = TEST_PUBLIC_B64;
   return s;
 }
 
+/** Reopen a vault from bytes with the master password and the test licence authority key. */
 async function reopen(bytes: Uint8Array): Promise<VaultSession> {
   const s = await VaultSession.openWithPassword(bytes, MASTER);
   s.licencePublicKeyB64 = TEST_PUBLIC_B64;

@@ -50,6 +50,7 @@ export interface FileAccessCaps {
   directoryPicker: boolean;
 }
 
+/** Detect what this runtime can do: native app or not, and whether the directory picker API exists. */
 export function detectFileAccessCaps(): FileAccessCaps {
   return {
     native: Capacitor.isNativePlatform(),
@@ -65,10 +66,12 @@ export function folderSyncOffered(caps: FileAccessCaps): boolean {
   return !caps.native && caps.directoryPicker;
 }
 
+/** True when folder sync can be offered on this runtime. */
 export function syncFolderSupported(): boolean {
   return folderSyncOffered(detectFileAccessCaps());
 }
 
+/** Ask the user to pick a sync folder; null when they cancel. */
 export async function chooseSyncFolder(): Promise<FileSystemDirectoryHandle | null> {
   try {
     return await (window as any).showDirectoryPicker({ id: "mykey-sync" });
@@ -77,6 +80,7 @@ export async function chooseSyncFolder(): Promise<FileSystemDirectoryHandle | nu
   }
 }
 
+/** Check a folder handle's permission for the mode, requesting it when not yet granted. */
 async function ensurePermission(
   handle: FileSystemDirectoryHandle,
   mode: "read" | "readwrite",
@@ -88,6 +92,7 @@ async function ensurePermission(
   return (await anyHandle.requestPermission(opts)) === "granted";
 }
 
+/** Write the vault file into the sync folder plus a dated snapshot copy; false when permission is refused. */
 export async function syncFolderPush(
   handle: FileSystemDirectoryHandle,
   bytes: Uint8Array,
@@ -105,6 +110,7 @@ export async function syncFolderPush(
   return true;
 }
 
+/** Read the vault file from the sync folder; null when permission is refused or no file exists yet. */
 export async function syncFolderPull(
   handle: FileSystemDirectoryHandle,
 ): Promise<Uint8Array | null> {

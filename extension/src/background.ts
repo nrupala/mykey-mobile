@@ -88,6 +88,7 @@ export class BackgroundCore {
   private pendingSave: PendingSave | null = null;
   private armedTabs = new Set<number>();
 
+  /** Create the background core from its injected dependencies (API, transport factory, clipboard, clock). */
   constructor(deps: BackgroundDeps) {
     this.api = deps.api;
     this.createTransport =
@@ -98,6 +99,7 @@ export class BackgroundCore {
 
   // -- session ---------------------------------------------------------------
 
+  /** Snapshot of pairing, connection, unlock state, scopes, clipboard delay, and any pending save. */
   async status(): Promise<{
     paired: boolean;
     connected: boolean;

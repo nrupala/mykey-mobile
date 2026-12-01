@@ -28,6 +28,7 @@ const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "..", "tests", "fi
 const CHROMIUM_CSV = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "chromium.csv");
 const MASTER = "E2e-Master-Password-1";
 
+/** Create a new vault through the welcome flow and land on the entries screen. */
 async function createVaultAndEnter(page: Page): Promise<void> {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Welcome to MyKey" })).toBeVisible();

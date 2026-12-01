@@ -22,6 +22,7 @@ export interface SealedBlob {
   ciphertext: string;
 }
 
+/** Encrypt with AES-256-GCM under a random 12-byte nonce, returning base64 nonce and ciphertext. */
 export async function aesGcmEncrypt(
   key: Uint8Array,
   plaintext: Uint8Array,
@@ -62,18 +63,22 @@ export async function aesGcmDecrypt(
   }
 }
 
+/** SHA-256 digest of data as bytes. */
 export function sha256Bytes(data: Uint8Array): Uint8Array {
   return sha256(data);
 }
 
+/** SHA-256 digest of data as lowercase hex text. */
 export function sha256Hex(data: Uint8Array): string {
   return [...sha256(data)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** HMAC-SHA-256 of data under key. */
 export function hmacSha256(key: Uint8Array, data: Uint8Array): Uint8Array {
   return hmac(sha256, key, data);
 }
 
+/** HKDF-SHA-256: derive length bytes from key material with the given info and optional salt. */
 export function hkdfSha256(
   ikm: Uint8Array,
   info: Uint8Array,

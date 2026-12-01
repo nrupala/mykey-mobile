@@ -22,6 +22,7 @@ import { FREE_ENTRY_LIMIT, LicenceRequiredError } from "../src/vault/licence.js"
 const CERT_A = "a".repeat(64);
 const CERT_B = "b".repeat(64);
 
+/** Build a full vault entry from partial fields, with test defaults for the rest. */
 function entry(partial: Partial<VaultEntry>): VaultEntry {
   return {
     id: partial.id ?? Math.random().toString(36).slice(2),

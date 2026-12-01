@@ -44,9 +44,13 @@ export interface HomeCopyAdapter {
   /** The granted folder's state, or null when no folder is
    * currently granted (never picked, or the grant is gone). */
   folderInfo(): Promise<HomeFolderInfo | null>;
+  /** Read the home vault file, or null when it is absent or unreadable. */
   readHomeFile(): Promise<Uint8Array | null>;
+  /** Write the encrypted vault bytes as the home file. */
   writeHomeFile(bytes: Uint8Array): Promise<void>;
+  /** Preserve a superseded copy in the home folder under the given dated name. */
   writePreservedFile(bytes: Uint8Array, name: string): Promise<void>;
+  /** Drop the folder grant so the folder is no longer used. */
   forgetFolder(): Promise<void>;
 }
 
@@ -84,16 +88,22 @@ export interface MirrorBook {
 }
 
 export interface MirrorStateStore {
+  /** Read the stored mirror setup. */
   getConfig(): Promise<MirrorConfig>;
+  /** Save the mirror setup. */
   setConfig(c: MirrorConfig): Promise<void>;
+  /** Read the stored reconciliation bookkeeping. */
   getBook(): Promise<MirrorBook>;
+  /** Save the reconciliation bookkeeping. */
   setBook(b: MirrorBook): Promise<void>;
 }
 
+/** The default mirror setup: home copy off, no folder, no vault. */
 export function defaultMirrorConfig(): MirrorConfig {
   return { enabled: false, folderName: null, vaultId: null, offeredForVaultId: null };
 }
 
+/** The default reconciliation bookkeeping: no agreement point, no error, no conflict. */
 export function defaultMirrorBook(): MirrorBook {
   return {
     vaultId: null,
@@ -108,6 +118,7 @@ export function defaultMirrorBook(): MirrorBook {
   };
 }
 
+/** SHA-256 digest of bytes as lowercase hex text. */
 export function digestHex(bytes: Uint8Array): string {
   return [...sha256(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

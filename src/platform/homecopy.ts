@@ -31,7 +31,9 @@ import { b64decode, b64encode } from "../vault/encoding.js";
 import type { HomeCopyAdapter, HomeFolderInfo } from "../vault/homecopy.js";
 
 interface VaultMirrorPlugin {
+  /** Ask the user to pick the home folder through the Storage Access Framework. */
   pickFolder(): Promise<{ cancelled?: boolean; folderName?: string }>;
+  /** Report the granted folder's state: name, whether a vault file is present, its time and size. */
   folderInfo(): Promise<{
     configured: boolean;
     folderName: string | null;
@@ -39,7 +41,9 @@ interface VaultMirrorPlugin {
     modifiedAt: number | null;
     size: number | null;
   }>;
+  /** Read the home vault file as base64 text. */
   readVaultFile(): Promise<{ data: string }>;
+  /** Write base64 vault bytes as the home file, returning its new modified time. */
   writeVaultFile(opts: { data: string }): Promise<{ modifiedAt: number }>;
   writePreservedFile(opts: { data: string; name: string }): Promise<void>;
   forgetFolder(): Promise<void>;

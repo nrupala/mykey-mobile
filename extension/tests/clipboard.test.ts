@@ -16,6 +16,7 @@ import {
 } from "../src/clipboard.js";
 import { FakeStorageArea } from "./support/fakeapi.js";
 
+/** Build fake clipboard dependencies over in-memory state, starting at a fixed clock value. */
 function deps(now = 1_000_000) {
   const state = {
     current: "",

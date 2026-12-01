@@ -41,6 +41,7 @@ export const NATIVE_HOST_NAME = "com.usemykey.mykey";
 export class ChannelError extends Error {}
 
 export class HostRefused extends Error {
+  /** Create a host-refusal error carrying the refusal code the host sent. */
   constructor(
     readonly code: string,
     message: string,
@@ -80,6 +81,7 @@ export function canonicalJson(value: unknown): string {
   throw new ChannelError(`uncanonical value: ${typeof value}`);
 }
 
+/** Quote and escape a value as a JSON text literal matching Python ensure_ascii output. */
 function escapeJsonString(s: string): string {
   let out = '"';
   for (let i = 0; i < s.length; i++) {
@@ -99,6 +101,7 @@ function escapeJsonString(s: string): string {
   return out + '"';
 }
 
+/** Derive the per-direction AES-256 session keys from the shared secret and both nonces via HKDF-SHA256. */
 export function deriveSessionKeys(
   sharedSecret: Uint8Array,
   clientNonce: Uint8Array,

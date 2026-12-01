@@ -19,6 +19,7 @@ type CborValue =
   | CborValue[]
   | Map<number | string, CborValue>;
 
+/** Write a CBOR head (major type plus length argument) in shortest form, refusing values at or above 2^32. */
 function head(major: number, arg: number, out: number[]): void {
   const mt = major << 5;
   if (arg < 24) out.push(mt | arg);

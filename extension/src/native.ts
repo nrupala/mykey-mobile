@@ -23,6 +23,7 @@ export class NativeTransport implements FrameTransport {
   private frameCbs: Array<(frame: Record<string, unknown>) => void> = [];
   private closeCbs: Array<() => void> = [];
 
+  /** Open the native-messaging port to the desktop host and wire its message and disconnect events. */
   constructor(api: WebExtApi) {
     this.port = api.runtime.connectNative(NATIVE_HOST_NAME);
     this.port.onMessage.addListener((message) => {
@@ -34,18 +35,22 @@ export class NativeTransport implements FrameTransport {
     });
   }
 
+  /** Send one frame object over the native-messaging port. */
   post(frame: Record<string, unknown>): void {
     this.port.postMessage(frame);
   }
 
+  /** Register a callback for frames arriving from the host. */
   onFrame(cb: (frame: Record<string, unknown>) => void): void {
     this.frameCbs.push(cb);
   }
 
+  /** Register a callback for the port closing. */
   onClose(cb: () => void): void {
     this.closeCbs.push(cb);
   }
 
+  /** Disconnect the native-messaging port, ignoring errors when it is already gone. */
   close(): void {
     try {
       this.port.disconnect();

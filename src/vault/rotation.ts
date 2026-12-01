@@ -28,6 +28,7 @@ export interface RotationStatus {
   state: RotationState;
 }
 
+/** Compute an entry's rotation status: effective period, due date, days left, and state. */
 export function rotationStatus(
   entry: Pick<VaultEntry, "password_set_at" | "rotate_days">,
   defaultRotateDays: number | null,
@@ -60,6 +61,7 @@ export function rotationStatus(
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** Format an epoch-seconds time as a day date like 05 Jan 2027. */
 function formatDay(ts: number): string {
   const d = new Date(ts * 1000);
   return `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;

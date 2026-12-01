@@ -70,6 +70,7 @@ export interface ImportStats {
 // newlines, CRLF or LF endings, UTF-8 BOM tolerated).
 // ------------------------------------------------------------------
 
+/** Parse CSV text into rows of fields (RFC 4180 style: quotes, embedded commas and newlines, CRLF or LF, BOM tolerated). */
 export function parseCsvText(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -116,6 +117,7 @@ export function parseCsvText(text: string): string[][] {
   return rows;
 }
 
+/** Split CSV text into a header row plus one record object per row, keyed by header name. */
 export function rowsFromCsv(text: string): {
   headers: string[];
   rows: Array<Record<string, string>>;
@@ -176,6 +178,7 @@ export type GenericMapping = Partial<
   Record<"service" | "username" | "password" | "url" | "notes" | "totp_secret", string>
 >;
 
+/** Map rows to import records using a caller-supplied column mapping for the generic format. */
 export function genericMapEntries(
   rows: Array<Record<string, string>>,
   mapping: GenericMapping,
@@ -205,6 +208,7 @@ const SIGNATURES: ReadonlyArray<readonly [CsvFormat, readonly string[]]> = [
   ["chromium", ["name", "url", "username", "password"]],
 ];
 
+/** Detect the CSV format from its headers: firefox or chromium by header signature, otherwise generic. */
 export function detectCsvFormat(headers: string[]): CsvFormat {
   const set = new Set(headers);
   for (const [fmt, required] of SIGNATURES) {

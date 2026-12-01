@@ -11,6 +11,7 @@
 
 import { base32 } from "@scure/base";
 
+/** Decode a base32 TOTP secret to bytes, accepting an otpauth:// URL and using its secret parameter. */
 export function decodeTotpSecret(secret: string): Uint8Array {
   let text = secret.trim();
   if (text.toLowerCase().startsWith("otpauth://")) {
@@ -22,6 +23,7 @@ export function decodeTotpSecret(secret: string): Uint8Array {
   return base32.decode(padded);
 }
 
+/** Compute the TOTP code for a secret at a given time (RFC 6238, SHA-1, 30-second period, 6 digits by default). */
 export async function totpNow(
   secret: string,
   atSeconds?: number,

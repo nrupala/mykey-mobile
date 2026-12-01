@@ -21,6 +21,7 @@ import {
 import { b64decode } from "../../src/vault/encoding.js";
 import vectors from "./fixtures/channel-vectors.json";
 
+/** Derive the session keys from the known-answer vector keys and nonces. */
 function sessionKeys(): { e2h: Uint8Array; h2e: Uint8Array } {
   const shared = x25519.getSharedSecret(
     b64decode(vectors.ext_priv_b64),

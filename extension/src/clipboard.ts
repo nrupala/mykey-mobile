@@ -42,6 +42,7 @@ export const DEFAULT_CLIPBOARD_CLEAR_SECONDS = 60;
 export const MIN_CLIPBOARD_CLEAR_SECONDS = 60;
 export const MAX_CLIPBOARD_CLEAR_SECONDS = 300;
 
+/** Clamp a clipboard clear delay to the 60-300 second bounds, defaulting to 60. */
 export function clampClipboardSeconds(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_CLIPBOARD_CLEAR_SECONDS;
   return Math.min(
@@ -50,6 +51,7 @@ export function clampClipboardSeconds(value: number): number {
   );
 }
 
+/** SHA-256 hex of a copied value — the only trace of a copied secret that is ever stored. */
 export function hashForClipboard(text: string): string {
   return Array.from(sha256(utf8Encode(text)))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -57,10 +59,14 @@ export function hashForClipboard(text: string): string {
 }
 
 export interface ClipboardDeps {
+  /** Write text to the clipboard. */
   writeText(text: string): Promise<void>;
+  /** Read the clipboard back; null when the platform cannot read it at all. */
   readText(): Promise<string | null>; // null = platform cannot read back
   session: StorageArea;
+  /** Schedule the clipboard-clear alarm for a deadline time. */
   setAlarm(when: number): void;
+  /** Current time in epoch milliseconds. */
   now(): number;
 }
 

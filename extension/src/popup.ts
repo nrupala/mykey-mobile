@@ -43,6 +43,7 @@ interface Envelope {
   code?: string;
 }
 
+/** Call the background with a message type and fields; returns the result or throws the background's error. */
 async function call(type: string, fields: Record<string, unknown> = {}): Promise<never> {
   const envelope = (await api.runtime.sendMessage({ type, ...fields })) as Envelope;
   if (!envelope?.ok) {

@@ -36,6 +36,7 @@ const common = {
   logLevel: "info",
 };
 
+/** Bundle every extension entry point into one output folder, adding the offscreen bundle when requested. */
 async function bundleAll(outdir, { offscreen }) {
   await build({
     ...common,

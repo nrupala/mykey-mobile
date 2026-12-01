@@ -54,6 +54,7 @@ export class UserVerificationRequiredError extends PasskeyError {}
 export class CredentialExistsError extends PasskeyError {}
 export class MultipleCredentialsError extends PasskeyError {
   candidates: Array<{ credential_id: string; rp_id: string; user_name: string }>;
+  /** Create the error carrying the candidate list the user must pick from when several passkeys match. */
   constructor(candidates: Array<{ credential_id: string; rp_id: string; user_name: string }>) {
     super("more than one passkey matches — the user must pick one");
     this.candidates = candidates;

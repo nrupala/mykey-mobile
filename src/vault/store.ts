@@ -51,6 +51,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   deviceSlotEnabled: false,
 };
 
+/** Open the IndexedDB database, creating the key-value store on first use. */
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
@@ -62,6 +63,7 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
+/** Read one value from the IndexedDB store by key. */
 async function idbGet<T>(key: string): Promise<T | undefined> {
   const db = await openDb();
   try {
@@ -76,6 +78,7 @@ async function idbGet<T>(key: string): Promise<T | undefined> {
   }
 }
 
+/** Write one value to the IndexedDB store under key. */
 async function idbSet(key: string, value: unknown): Promise<void> {
   const db = await openDb();
   try {
@@ -90,6 +93,7 @@ async function idbSet(key: string, value: unknown): Promise<void> {
   }
 }
 
+/** Delete one key from the IndexedDB store. */
 async function idbDelete(key: string): Promise<void> {
   const db = await openDb();
   try {

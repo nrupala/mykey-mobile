@@ -65,6 +65,7 @@ export interface PairingPayload {
 // (identical to devices.device_fingerprint / pairings.py).
 // ---------------------------------------------------------------------
 
+/** Format a digest as grouped hex text: first 16 bytes in colon-separated groups of four. */
 export function groupedFingerprint(digest: Uint8Array): string {
   const hex = hexEncode(digest);
   const groups: string[] = [];
@@ -72,6 +73,7 @@ export function groupedFingerprint(digest: Uint8Array): string {
   return groups.join(":");
 }
 
+/** Pairing fingerprint: grouped SHA-256 of the target X25519 public key. */
 export function pairingFingerprint(x25519Pub: Uint8Array): string {
   return groupedFingerprint(sha256Bytes(x25519Pub));
 }
@@ -80,6 +82,7 @@ export function pairingFingerprint(x25519Pub: Uint8Array): string {
 // Backup codes (mirror recovery.generate_backup_code / normalize)
 // ---------------------------------------------------------------------
 
+/** Pick a uniform random word index in 0..2047 by rejection sampling two random bytes. */
 function randomWordIndex(): number {
   // 2048 words = 11 bits; rejection-sample two bytes.
   for (;;) {
@@ -89,12 +92,14 @@ function randomWordIndex(): number {
   }
 }
 
+/** Generate a backup code of eight random BIP-39 words. */
 export function generateBackupCode(): string {
   const words: string[] = [];
   for (let i = 0; i < BACKUP_CODE_WORDS; i++) words.push(wordlist[randomWordIndex()]!);
   return words.join(" ");
 }
 
+/** Normalize backup-code text and validate it: exactly eight words, all in the BIP-39 word list. */
 export function normalizeBackupCode(text: string): string {
   const words = text
     .normalize("NFKD")
@@ -117,6 +122,7 @@ export function normalizeBackupCode(text: string): string {
 // Pairing helpers (mirror pairings.py)
 // ---------------------------------------------------------------------
 
+/** Validate pairing scopes against the allowed set, de-duplicated and sorted; throws on an unknown scope or an empty set. */
 export function validateScopes(scopes: readonly string[]): PairingScope[] {
   const out: PairingScope[] = [];
   for (const s of scopes) {

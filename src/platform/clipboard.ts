@@ -64,12 +64,16 @@ export function clampClipboardClearSeconds(value: unknown): number {
 // ------------------------------------------------------------------
 
 export interface ClipboardBackend {
+  /** Write text to the clipboard. */
   write(text: string): Promise<void>;
+  /** Read the current clipboard text. */
   read(): Promise<string>;
+  /** Clear the clipboard. */
   clear(): Promise<void>;
 }
 
 interface SensitiveClipboardPlugin {
+  /** Write a value through the native sensitive-clipboard plugin, marked as a secret clip. */
   write(options: { value: string }): Promise<void>;
   read(): Promise<{ value: string }>;
   clear(): Promise<void>;

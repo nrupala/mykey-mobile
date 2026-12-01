@@ -58,6 +58,7 @@ ENTRIES = [
 
 
 def main():
+    """Generate all interoperability fixtures and expected.json under tests/fixtures."""
     os.makedirs(OUT, exist_ok=True)
     vault_path = os.path.join(OUT, "fixture.mykey")
     for suffix in ("", ".bak", ".audit.jsonl", ".audit-anchor.json"):

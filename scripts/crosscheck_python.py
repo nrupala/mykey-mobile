@@ -32,6 +32,9 @@ failures = []
 
 
 def check(name, fn):
+    """Run one named check, recording any exception as a failure.
+    Prints ok or FAIL for the check and appends failures to the module-level list for the final exit code.
+    """
     try:
         fn()
     except Exception as exc:  # noqa: BLE001
@@ -42,18 +45,21 @@ def check(name, fn):
 
 
 def stage(name, data: bytes) -> str:
+    """Write bytes to a named file in the temp dir and return its path."""
     p = TMP / name
     p.write_bytes(data)
     return str(p)
 
 
 def open_py(path, password=PASSWORD):
+    """Open a vault file with the Python engine and unlock it."""
     v = mykey.MyKey(password, vault_file=str(path))
     v.unlock()
     return v
 
 
 def view(e):
+    """Project an entry dict to the fields the cross-check compares."""
     return {
         "service": e["service"], "username": e["username"],
         "password": e["password"], "url": e["url"], "notes": e["notes"],
@@ -64,6 +70,7 @@ def view(e):
 
 
 def expect_entries(name, path, password=PASSWORD):
+    """Assert a vault's entries equal the expected fixture entries, sorted by service."""
     v = open_py(path, password)
     got = sorted((view(e) for e in v.list_entries()), key=lambda e: e["service"])
     want = sorted((view(e) for e in expected["entries"]),
@@ -77,6 +84,7 @@ check("python opens the TS-resaved fixture vault",
 
 
 def modified():
+    """Check Python sees the TS edits, the TS-added entry, and the surviving Android-app binding."""
     v = open_py(stage("modified.mykey", (OUT / "modified.mykey").read_bytes()))
     entries = {e["service"]: e for e in v.list_entries()}
     assert entries["github"]["password"] == "ts-changed-password-1", entries["github"]
@@ -94,6 +102,7 @@ check("python sees the TS edits and the TS-added entry", modified)
 
 
 def rotation_survives_ts_resave():
+    """Check rotation fields and password-set times survive a TS resave unchanged."""
     rot = expected["rotation"]
     v = open_py(stage("resaved.mykey", (OUT / "resaved.mykey").read_bytes()))
     assert v.vault_settings()["default_rotate_days"] == \
@@ -110,6 +119,7 @@ check("python sees rotation fields intact after a TS resave",
 
 
 def rotation_clock_reset_by_ts():
+    """Check a TS password change resets that entry's rotation clock while untouched entries keep fixture state."""
     rot = expected["rotation"]
     v = open_py(stage("modified.mykey", (OUT / "modified.mykey").read_bytes()))
     entries = {e["service"]: e for e in v.list_entries()}
@@ -127,6 +137,7 @@ check("a TS password change resets the clock Python reads",
 
 
 def created():
+    """Check Python opens a TS-created vault by password and by its recovery phrase."""
     info = json.loads((OUT / "created-expected.json").read_text())
     path = stage("created.mykey", (OUT / "created.mykey").read_bytes())
     v = open_py(path, info["password"])
@@ -146,6 +157,7 @@ check("python opens the TS-created vault by password AND phrase", created)
 
 
 def agent_still_works():
+    """Check an agent bundle rebuilt by TS still enforces its scope in Python."""
     token = expected["agent"]["token"]
     path = stage("modified.mykey", (OUT / "modified.mykey").read_bytes())
     session = agents.open_agent_session(str(path), token)
@@ -164,6 +176,7 @@ check("agent bundle rebuilt by TS still enforces scope in Python",
 
 
 def passkey_fixture_opens():
+    """Check Python opens the passkey fixture vault with the passkey record intact."""
     v = open_py(stage("fixture-passkey.mykey",
                       (FIX / "fixture-passkey.mykey").read_bytes()))
     keys = v.list_passkeys()
@@ -184,6 +197,7 @@ check("python opens the passkey fixture vault (record intact)",
 
 
 def passkey_resaved_and_signature():
+    """Check Python opens the TS passkey-resaved vault and verifies the TS assertion signature."""
     import base64
     import hashlib
 
@@ -224,6 +238,7 @@ check("python opens the TS passkey-resaved vault (sign_count 8) and "
 
 
 def device_slot_preserved():
+    """Check a TS-created vault file carries a recovery slot."""
     # The raw-wrap slot the TS client adds for Android must survive a
     # Python open (unknown slots are preserved verbatim).
     s = (OUT / "created.mykey").read_text()
@@ -240,15 +255,18 @@ check("TS-created vault carries a recovery slot", device_slot_preserved)
 # ---------------------------------------------------------------------
 
 def _ts_export_info():
+    """Load the TS export metadata JSON written by the TS test run."""
     return json.loads((OUT / "ts-export.json").read_text())
 
 
 def _stage_pkg():
+    """Copy the TS-exported backup package into the temp dir and return its path."""
     return stage("ts-export.mykeybak",
                  (OUT / "ts-export.mykeybak").read_bytes())
 
 
 def ts_export_recovery_two_factor():
+    """Check phrase-only import of a TS v2 package is refused and phrase plus backup code imports via recovery."""
     info = _ts_export_info()
     pkg = _stage_pkg()
     try:
@@ -280,6 +298,7 @@ check("python imports the TS v2 package via phrase + backup code "
 
 
 def ts_export_device():
+    """Check Python imports the TS v2 package with the TS device identity key."""
     info = _ts_export_info()
     pkg = _stage_pkg()
     keys = stage("ts-device-keys.json",
@@ -297,6 +316,7 @@ check("python imports the TS v2 package via the device key",
 
 
 def ts_export_pairing():
+    """Check Python imports the TS v2 package with the pairing private key."""
     import base64
     info = _ts_export_info()
     pkg = _stage_pkg()
@@ -312,6 +332,7 @@ check("python imports the TS v2 package via the pairing key",
 
 
 def ts_paired_registry():
+    """Check Python reads the TS-enrolled pairing record from the vault core."""
     info = _ts_export_info()
     v = open_py(stage("paired.mykey", (OUT / "paired.mykey").read_bytes()))
     rec = v._pairings[info["pairing_target_id"]]
@@ -326,6 +347,7 @@ check("python reads the TS-enrolled pairing registry from the vault core",
 
 
 def ts_licensed_vault():
+    """Check a TS-written licensed vault opens as licensed in Python, skipping when the fixture or module is absent."""
     # Licensing wave: the TS-written licensed vault (written by
     # tests/licence.test.ts) opens in Python with the licence
     # intact — the vault-carried key travels across clients.

@@ -22,7 +22,9 @@
 
 export interface ExtPort {
   name: string;
+  /** Send a message object over the port to the native host. */
   postMessage(message: unknown): void;
+  /** Disconnect the port. */
   disconnect(): void;
   onMessage: { addListener(cb: (message: unknown) => void): void };
   onDisconnect: { addListener(cb: () => void): void };
@@ -36,6 +38,7 @@ export interface ExtTab {
 }
 
 export interface StorageArea {
+  /** Read values from this storage area by key, list of keys, or all keys. */
   get(keys?: string | string[] | null): Promise<Record<string, unknown>>;
   set(items: Record<string, unknown>): Promise<void>;
   remove(keys: string | string[]): Promise<void>;

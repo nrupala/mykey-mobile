@@ -198,11 +198,13 @@ export const CHAKRA_SPECTRUM = [
 /** A stored choice: "device" (follow the OS) or a theme id. */
 export type ThemeChoice = "device" | string;
 
+/** True when a stored value is a valid theme choice: device, or a known theme id. */
 export function isThemeChoice(value: unknown): value is ThemeChoice {
   return value === "device" ||
     (typeof value === "string" && value in THEMES);
 }
 
+/** Resolve a theme choice to its definition, following the OS setting for the device choice. */
 export function resolveTheme(choice: ThemeChoice, osDark: boolean): ThemeDef {
   if (choice === "device") {
     return THEMES[osDark ? DEVICE_DARK : DEVICE_LIGHT]!;
@@ -215,6 +217,7 @@ export function resolveTheme(choice: ThemeChoice, osDark: boolean): ThemeDef {
 // exactly the code the palette was tuned with.
 // ------------------------------------------------------------------
 
+/** WCAG relative luminance of a hex colour. */
 export function relativeLuminance(hex: string): number {
   const h = hex.replace("#", "");
   const channel = (i: number) => {
@@ -224,6 +227,7 @@ export function relativeLuminance(hex: string): number {
   return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
 }
 
+/** WCAG contrast ratio between two hex colours. */
 export function contrastRatio(a: string, b: string): number {
   const la = relativeLuminance(a);
   const lb = relativeLuminance(b);

@@ -20,6 +20,7 @@
 
 const DEFAULT_PORTS: Record<string, number> = { https: 443, http: 80 };
 
+/** Compute the origin text for a URL (scheme://host, port only when non-default); null for non-web URLs or URLs with credentials. */
 export function originOfUrl(urlString: string): string | null {
   let url: URL;
   try {
@@ -39,6 +40,7 @@ export function originOfUrl(urlString: string): string | null {
     : `${scheme}://${host}:${port}`;
 }
 
+/** True when a URL has a web origin. */
 export function isWebUrl(urlString: string): boolean {
   return originOfUrl(urlString) !== null;
 }

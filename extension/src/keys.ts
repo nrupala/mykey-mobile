@@ -43,6 +43,7 @@ export interface PairingIdentity {
   fingerprint: string;
 }
 
+/** Load the stored pairing identity, generating and storing a fresh one on first use. */
 export async function loadOrCreateIdentity(
   storage: StorageArea,
 ): Promise<PairingIdentity> {
@@ -55,6 +56,7 @@ export async function loadOrCreateIdentity(
   return createIdentity(storage);
 }
 
+/** Generate a new X25519 pairing identity and store it. */
 export async function createIdentity(
   storage: StorageArea,
 ): Promise<PairingIdentity> {
@@ -74,6 +76,7 @@ export async function resetIdentity(storage: StorageArea): Promise<void> {
   await storage.remove([KEY_PRIV, KEY_PUB, KEY_HOST_PUB, KEY_HOST_FP]);
 }
 
+/** The public pairing payload the user carries to the desktop: id, label, public key, fingerprint. */
 export function pairingPayload(
   extensionId: string,
   identity: PairingIdentity,

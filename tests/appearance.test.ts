@@ -9,6 +9,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { THEMES } from "../src/ui/themes.js";
 
+/** The appearance module under test, loaded after the matchMedia fake is installed. */
 let appearance: typeof import("../src/ui/appearance.js");
 let setOsDark: (dark: boolean) => void = () => {};
 

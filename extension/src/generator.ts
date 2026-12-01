@@ -24,6 +24,7 @@ const ALPHABET =
   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" +
   "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
 
+/** Generate a password of the given length (20 default, 16 minimum) by rejection sampling, without modulo bias. */
 export function generatePassword(length = 20): string {
   if (length < MIN_GENERATED_PASSWORD_LENGTH) {
     throw new Error(

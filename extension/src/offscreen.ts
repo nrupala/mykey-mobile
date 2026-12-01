@@ -29,6 +29,7 @@ import {
 
 const api = extApi();
 
+/** The scratch textarea used for the execCommand clipboard path, created on first use. */
 function scratchArea(): HTMLTextAreaElement {
   let area = document.querySelector("textarea");
   if (!area) {

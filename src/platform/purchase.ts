@@ -30,6 +30,7 @@
 import { BRAND } from "../brand.js";
 import { isNativeApp } from "./biometric.js";
 
+/** Buy action: on native, explain that licences are bought on the website; on web, open the licence checkout page. */
 export function buyLicence(statusEl: HTMLElement): void {
   if (isNativeApp()) {
     statusEl.textContent =
@@ -41,6 +42,7 @@ export function buyLicence(statusEl: HTMLElement): void {
   window.open(BRAND.licenceBuyUrl, "_blank", "noopener");
 }
 
+/** Tip-jar action: on native, point to the website; on web, open the tip page. A tip never unlocks anything. */
 export function tipJar(statusEl: HTMLElement): void {
   if (isNativeApp()) {
     statusEl.textContent =

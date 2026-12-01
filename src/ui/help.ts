@@ -43,6 +43,7 @@ export interface AboutInfo {
   whatsNewPointer: string;
 }
 
+/** Assemble the About screen facts from the brand config and build version. */
 export function aboutInfo(): AboutInfo {
   return {
     productName: BRAND.productName,

@@ -19,6 +19,7 @@ import { makeWorld } from "./support/setup.js";
 
 const GITHUB_TAB = { id: 7, url: "https://github.com/login" };
 
+/** Build a test world with the background core already unlocked with the fixture master password. */
 async function unlockedWorld() {
   const world = await makeWorld();
   await world.core.unlock(MASTER);

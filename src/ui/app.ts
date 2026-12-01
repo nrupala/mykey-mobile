@@ -151,6 +151,7 @@ import {
 
 type Child = Node | string | null | undefined | false;
 
+/** Create a DOM element with attributes and children; null, undefined, and false children are skipped. */
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attrs: Record<string, string> = {},

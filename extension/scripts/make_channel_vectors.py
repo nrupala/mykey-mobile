@@ -27,6 +27,7 @@ from cryptography.hazmat.primitives.serialization import (
 
 
 def main():
+    """Generate channel known-answer vectors with fixed test keys and write them as JSON."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--desktop", required=True)
     ap.add_argument("--out", required=True)

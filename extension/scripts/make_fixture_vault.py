@@ -21,6 +21,7 @@ EXT_ID = "abcdefghijklmnopabcdefghijklmnop"
 
 
 def main():
+    """Build the fixture vault, host store with one enrolled pairing, and test config JSON."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--desktop", required=True)
     ap.add_argument("--out", required=True)

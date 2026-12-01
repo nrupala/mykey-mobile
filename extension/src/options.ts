@@ -32,6 +32,7 @@ const LABEL_KEY = "mkext.label";
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 
+/** Render the options page: this browser's payload and fingerprint, plus the pinned host state. */
 async function render(): Promise<void> {
   const identity = await loadOrCreateIdentity(api.storage.local);
   const stored = await api.storage.local.get([LABEL_KEY]);

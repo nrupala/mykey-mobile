@@ -16,6 +16,7 @@ import type {
 export class FakeStorageArea implements StorageArea {
   data = new Map<string, unknown>();
 
+  /** Read values from the fake in-memory storage area by key, list of keys, or all keys. */
   async get(keys?: string | string[] | null): Promise<Record<string, unknown>> {
     if (keys == null) return Object.fromEntries(this.data);
     const list = Array.isArray(keys) ? keys : [keys];

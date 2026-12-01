@@ -24,6 +24,7 @@ import {
 const PASSWORD = "Passkey-Test-Password-1";
 const CHALLENGE = b64urlEncode(new Uint8Array(32).fill(7));
 
+/** Build WebAuthn create options for a test relying party. */
 function createOptions(rpId = "example.com") {
   return {
     challenge: CHALLENGE,
@@ -39,10 +40,12 @@ function createOptions(rpId = "example.com") {
   };
 }
 
+/** Build WebAuthn get options for a test relying party. */
 function getOptions(rpId = "example.com") {
   return { challenge: CHALLENGE, rpId, userVerification: "required" };
 }
 
+/** Create a fresh vault and register one passkey in it; returns the session and the create result. */
 async function vaultWithPasskey(origin = "https://example.com", rpId = "example.com") {
   const s = await VaultSession.createNew(PASSWORD);
   const res = await createCredential(s, {
@@ -53,6 +56,7 @@ async function vaultWithPasskey(origin = "https://example.com", rpId = "example.
   return { s, res };
 }
 
+/** Convert a DER ECDSA signature to the raw P1363 form, for test verification. */
 function derToP1363(der: Uint8Array): Uint8Array {
   // Minimal DER ECDSA-Sig-Value decode for verification in tests.
   let i = 2;

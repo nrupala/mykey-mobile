@@ -43,10 +43,12 @@ const BINDING: AndroidAppBinding = {
   label: "Example Bank",
 };
 
+/** Reach the session's live entry list (test-only access to the private field). */
 function liveEntries(s: VaultSession): VaultEntry[] {
   return (s as unknown as { entriesList: VaultEntry[] }).entriesList;
 }
 
+/** Create a fresh session holding one entry bound to the test Android app. */
 async function newBoundSession(): Promise<VaultSession> {
   const s = await VaultSession.createNew(MASTER);
   await s.addEntry({

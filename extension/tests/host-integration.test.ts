@@ -30,6 +30,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const EXT_ROOT = join(HERE, "..");
 const PYTHON = process.env.MYKEY_PYTHON ?? "python3";
 
+/** Locate a desktop checkout containing native_host.py, from the env var or the usual sibling paths; null when absent. */
 function desktopDir(): string | null {
   const candidates = [
     process.env.MYKEY_DESKTOP_DIR,
@@ -61,6 +62,7 @@ class StdioTransport implements FrameTransport {
   private closeCbs: (() => void)[] = [];
   private buffer = Buffer.alloc(0);
 
+  /** Spawn the real Python native host over stdio and wire length-prefixed frame parsing. */
   constructor(desktop: string, store: string) {
     this.proc = spawn(PYTHON, [join(desktop, "native_host.py")], {
       env: { ...process.env, MYKEY_EXT_STORE: store },
@@ -83,6 +85,7 @@ class StdioTransport implements FrameTransport {
     this.proc.on("exit", () => this.closeCbs.forEach((cb) => cb()));
   }
 
+  /** Send one frame to the host as a length-prefixed JSON packet, recording it on the wire log. */
   post(frame: Record<string, unknown>): void {
     const body = Buffer.from(JSON.stringify(frame), "utf8");
     const head = Buffer.alloc(4);
@@ -92,19 +95,23 @@ class StdioTransport implements FrameTransport {
     this.proc.stdin.write(packet);
   }
 
+  /** Register a callback for frames arriving from the host. */
   onFrame(cb: (frame: Record<string, unknown>) => void): void {
     this.frameCbs.push(cb);
   }
 
+  /** Register a callback for the host process exiting. */
   onClose(cb: () => void): void {
     this.closeCbs.push(cb);
   }
 
+  /** End the host's stdin and kill the host process. */
   close(): void {
     this.proc.stdin.end();
     this.proc.kill();
   }
 
+  /** Everything that crossed the wire in both directions, as text — the leak tests scan this. */
   wireText(): string {
     return this.wire.toString("latin1");
   }

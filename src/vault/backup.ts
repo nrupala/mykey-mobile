@@ -130,6 +130,7 @@ export interface ImportResult {
   legacy: boolean;
 }
 
+/** Format the first 32 hex chars of a digest as eight colon-separated groups of four. */
 function groupedFingerprint(digestHex: string): string {
   const groups: string[] = [];
   for (let i = 0; i < 32; i += 4) groups.push(digestHex.slice(i, i + 4));
@@ -144,26 +145,32 @@ export function deviceFingerprint(xPub: Uint8Array, ePub: Uint8Array): string {
   return groupedFingerprint(hexEncode(sha256Bytes(both)));
 }
 
+/** Grouped fingerprint of a recovery public key: SHA-256 of the raw key bytes. */
 function recoveryFingerprint(pubRaw: Uint8Array): string {
   return groupedFingerprint(hexEncode(sha256Bytes(pubRaw)));
 }
 
+/** HKDF info bytes binding a wrapped key to the package format version. */
 function wrapInfo(version: number): Uint8Array {
   return utf8Encode(`mkbak-wrap-v${version}`);
 }
 
+/** AAD bytes binding a wrapped key to one package, vault, and recipient. */
 function wrapAad(packageId: string, vaultId: string, recipientId: string, version: number): Uint8Array {
   return utf8Encode(`mkbak-wrap:v${version}:${packageId}:${vaultId}:${recipientId}`);
 }
 
+/** AAD bytes binding the package content blob to its vault and version. */
 function contentAad(vaultId: string, version: number): Uint8Array {
   return utf8Encode(`mkbak:v${version}:${vaultId}`);
 }
 
+/** AAD bytes binding the v2 backup-code layer to one package and vault. */
 function codeAad(packageId: string, vaultId: string): Uint8Array {
   return utf8Encode(`mkbak-code:v2:${packageId}:${vaultId}`);
 }
 
+/** Parse package bytes, refusing anything that is not a supported MKBAK package with all required fields. */
 function parsePackage(bytes: Uint8Array): PackageFile {
   let pkg: any;
   try {
@@ -185,6 +192,7 @@ function parsePackage(bytes: Uint8Array): PackageFile {
   return pkg as PackageFile;
 }
 
+/** Verify the package Ed25519 signature over its canonical JSON without the signature field. */
 function verifySignature(pkg: PackageFile): boolean {
   try {
     const { signature, ...rest } = pkg;
@@ -195,6 +203,7 @@ function verifySignature(pkg: PackageFile): boolean {
   }
 }
 
+/** Read a package's header facts — version, source fingerprint, signature validity, recipients — without opening it. */
 export function inspectPackage(bytes: Uint8Array): PackageInfo {
   const pkg = parsePackage(bytes);
   let fingerprint = "";
@@ -230,6 +239,7 @@ export function inspectPackage(bytes: Uint8Array): PackageInfo {
 // sealing (ephemeral ECDH -> HKDF -> AES-256-GCM), bound by AAD
 // ---------------------------------------------------------------------
 
+/** Seal plaintext to a recipient X25519 public key via ephemeral ECDH, HKDF, and AES-256-GCM. */
 async function sealToPub(
   pubRaw: Uint8Array,
   plaintext: Uint8Array,
@@ -269,6 +279,7 @@ async function openSealed(
   return aesGcmDecrypt(key, blob, aad);
 }
 
+/** Derive the v2 backup-code key from a code with Argon2id, then HKDF. */
 async function backupCodeKey(
   code: string,
   salt: Uint8Array,

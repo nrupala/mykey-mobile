@@ -109,6 +109,7 @@ const PAYLOAD_FIELDS = [
 export class LicenceInvalidError extends Error {}
 export class LicenceRequiredError extends Error {}
 
+/** Encode bytes as unpadded base64url text. */
 function b64urlEncode(bytes: Uint8Array): string {
   return b64encode(bytes)
     .replace(/\+/g, "-")

@@ -32,6 +32,7 @@ function appendInline(parent: HTMLElement, text: string): void {
   });
 }
 
+/** Render the help markdown subset (headings, paragraphs, bullets, bold) to DOM nodes without innerHTML. */
 export function renderMarkdown(source: string): HTMLElement {
   const root = document.createElement("div");
   root.className = "help-doc";

@@ -53,6 +53,7 @@ export class FakeHost {
   calls: Message[] = [];
   savedLogins: { origin: string; username: string; password: string }[] = [];
 
+  /** Create the fake host with a fresh random X25519 host keypair. */
   constructor() {
     this.hostPriv = randomBytes(32);
     this.hostPub = x25519.getPublicKey(this.hostPriv);
@@ -167,6 +168,7 @@ export class FakeHost {
     return transport;
   }
 
+  /** The refusal text for the fake pairing's current state (revoked, expired, disabled), or null when usable. */
   private checkPairing(): string | null {
     switch (this.pairingState) {
       case "revoked":
@@ -180,12 +182,14 @@ export class FakeHost {
     }
   }
 
+  /** The origin text of a fixture entry's URL. */
   private entryOrigin(entry: FixtureEntry): string {
     const u = new URL(entry.url);
     const port = u.port ? `:${u.port}` : "";
     return `${u.protocol}//${u.hostname}${port}`;
   }
 
+  /** Fixture entries matching an origin: same scheme, port, and host, plus subdomains for entries that allow them. */
   private matchEntries(origin: string): FixtureEntry[] {
     const page = new URL(origin);
     return this.entries.filter((entry) => {
@@ -204,10 +208,12 @@ export class FakeHost {
     });
   }
 
+  /** Find one fixture entry by id among those matching an origin, or null. */
   private findForOrigin(entryId: string, origin: string): FixtureEntry | null {
     return this.matchEntries(origin).find((e) => e.id === entryId) ?? null;
   }
 
+  /** Handle one opened channel message and return the reply message, or null for none. */
   private handle(message: Message): Message | null {
     const id = message.id as number;
     const ok = (fields: Message): Message => ({

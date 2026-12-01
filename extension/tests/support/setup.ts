@@ -19,6 +19,7 @@ export interface FakeClipboard extends ClipboardDeps {
   alarms: number[];
 }
 
+/** Build a fake clipboard that records writes and alarms over a fake session storage area. */
 export function makeFakeClipboard(session: FakeApi["session"]): FakeClipboard {
   const clip: FakeClipboard = {
     current: "",

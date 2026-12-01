@@ -50,16 +50,19 @@ const OTP_HINT = /(^|[-_ ])(otp|totp|mfa|2fa|one[-_ ]?time)([-_ ]|$)/i;
 
 type Input = HTMLInputElement;
 
+/** True when an input is rendered visibly (not display:none, not visibility:hidden, not type hidden). */
 function isVisible(el: Input): boolean {
   const style = (el.ownerDocument?.defaultView ?? window).getComputedStyle(el);
   return style.display !== "none" && style.visibility !== "hidden"
     && el.type !== "hidden";
 }
 
+/** All input elements under a root node. */
 function inputsIn(root: ParentNode): Input[] {
   return Array.from(root.querySelectorAll("input")) as Input[];
 }
 
+/** True when a form is a payment form, by card autocomplete tokens or card-like field names. */
 export function isPaymentForm(form: HTMLFormElement): boolean {
   for (const input of inputsIn(form)) {
     const ac = (input.autocomplete || "").toLowerCase().split(" ");
@@ -70,12 +73,14 @@ export function isPaymentForm(form: HTMLFormElement): boolean {
   return false;
 }
 
+/** The form's enabled password inputs. */
 export function passwordInputs(form: HTMLFormElement): Input[] {
   return inputsIn(form).filter(
     (i) => i.type === "password" && !i.disabled,
   );
 }
 
+/** Pick the username input for a password field: username-flagged, else email, else the nearest text input before it. */
 export function usernameInputFor(
   form: HTMLFormElement,
   passwordInput: Input,
@@ -103,6 +108,7 @@ export function usernameInputFor(
   return before[before.length - 1] ?? candidates[0] ?? null;
 }
 
+/** Classify a form as payment, change-password (more than one password field), login (one), or other (none). */
 export function classifyForm(form: HTMLFormElement): FormKind {
   if (isPaymentForm(form)) return "payment";
   const passwords = passwordInputs(form);
@@ -144,6 +150,7 @@ export function findLoginForm(doc: Document): LoginForm | null {
   return null;
 }
 
+/** Set an input's value through the native setter so frameworks notice, then fire input and change events. */
 function setValue(input: Input, value: string): void {
   const proto = Object.getPrototypeOf(input) as object;
   const descriptor = Object.getOwnPropertyDescriptor(proto, "value");
@@ -161,6 +168,7 @@ function setValue(input: Input, value: string): void {
   input.dispatchEvent(new EventCtor("change", { bubbles: true }));
 }
 
+/** Fill the page's login form with a username and password; reports which fields were filled. */
 export function fillCredentials(
   doc: Document,
   username: string,
@@ -231,6 +239,7 @@ export interface CapturedLogin {
 
 const ARMED = Symbol.for("mykey.captureArmed");
 
+/** True when a window is the top frame. */
 export function isTopFrame(win: Window): boolean {
   return win.top === win.self;
 }
@@ -281,6 +290,7 @@ export interface SavePromptSpec {
   username: string;
 }
 
+/** Show the in-page save prompt in a closed shadow root, naming service and username only — never the password. */
 export function showSavePrompt(
   doc: Document,
   spec: SavePromptSpec,
@@ -333,6 +343,7 @@ export function showSavePrompt(
   setTimeout(() => settle(false), 30000);
 }
 
+/** Remove any in-page save prompt from the document. */
 export function dismissSavePrompt(doc: Document): void {
   doc
     .querySelectorAll("[data-mykey-save-prompt]")
